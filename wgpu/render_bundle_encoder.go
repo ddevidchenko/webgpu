@@ -64,7 +64,7 @@ func (p *RenderBundleEncoder) Finish(descriptor *RenderBundleDescriptor) *Render
 		defer C.free(unsafe.Pointer(label))
 
 		desc = &C.WGPURenderBundleDescriptor{
-			label: label,
+			label: cStringView(label),
 		}
 	}
 
@@ -79,7 +79,7 @@ func (p *RenderBundleEncoder) InsertDebugMarker(markerLabel string) {
 	markerLabelStr := C.CString(markerLabel)
 	defer C.free(unsafe.Pointer(markerLabelStr))
 
-	C.wgpuRenderBundleEncoderInsertDebugMarker(p.ref, markerLabelStr)
+	C.wgpuRenderBundleEncoderInsertDebugMarker(p.ref, cStringView(markerLabelStr))
 }
 
 func (p *RenderBundleEncoder) PopDebugGroup() {
@@ -90,7 +90,7 @@ func (p *RenderBundleEncoder) PushDebugGroup(groupLabel string) {
 	groupLabelStr := C.CString(groupLabel)
 	defer C.free(unsafe.Pointer(groupLabelStr))
 
-	C.wgpuRenderBundleEncoderPushDebugGroup(p.ref, groupLabelStr)
+	C.wgpuRenderBundleEncoderPushDebugGroup(p.ref, cStringView(groupLabelStr))
 }
 
 func (p *RenderBundleEncoder) SetBindGroup(groupIndex uint32, group *BindGroup, dynamicOffsets []uint32) {

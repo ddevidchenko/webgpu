@@ -7,13 +7,24 @@ package wgpu
 #include <stdlib.h>
 #include "./lib/wgpu.h"
 
-extern void gowebgpu_error_callback_c(WGPUErrorType type, char const * message, void * userdata);
+extern void gowebgpu_pop_error_callback_c(WGPUPopErrorScopeStatus status, WGPUErrorType type, WGPUStringView message, void * userdata1, void * userdata2);
+
+static inline void gowebgpu_texture_pop_error_scope(WGPUDevice device, void * error_userdata) {
+	WGPUPopErrorScopeCallbackInfo callbackInfo = {
+		.nextInChain = NULL,
+		.mode = WGPUCallbackMode_AllowSpontaneous,
+		.callback = gowebgpu_pop_error_callback_c,
+		.userdata1 = error_userdata,
+		.userdata2 = NULL,
+	};
+	wgpuDevicePopErrorScope(device, callbackInfo);
+}
 
 static inline WGPUTextureView gowebgpu_texture_create_view(WGPUTexture texture, WGPUTextureViewDescriptor const * descriptor, WGPUDevice device, void * error_userdata) {
 	WGPUTextureView ref = NULL;
 	wgpuDevicePushErrorScope(device, WGPUErrorFilter_Validation);
 	ref = wgpuTextureCreateView(texture, descriptor);
-	wgpuDevicePopErrorScope(device, gowebgpu_error_callback_c, error_userdata);
+	gowebgpu_texture_pop_error_scope(device, error_userdata);
 	return ref;
 }
 
@@ -53,7 +64,7 @@ func (p *Texture) CreateView(descriptor *TextureViewDescriptor) (*TextureView, e
 			label := C.CString(descriptor.Label)
 			defer C.free(unsafe.Pointer(label))
 
-			desc.label = label
+			desc.label = cStringView(label)
 		}
 	}
 

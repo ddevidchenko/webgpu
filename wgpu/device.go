@@ -7,13 +7,24 @@ package wgpu
 #include <stdlib.h>
 #include "./lib/wgpu.h"
 
-extern void gowebgpu_error_callback_c(WGPUErrorType type, char const * message, void * userdata);
+extern void gowebgpu_pop_error_callback_c(WGPUPopErrorScopeStatus status, WGPUErrorType type, WGPUStringView message, void * userdata1, void * userdata2);
+
+static inline void gowebgpu_device_pop_error_scope(WGPUDevice device, void * error_userdata) {
+	WGPUPopErrorScopeCallbackInfo callbackInfo = {
+		.nextInChain = NULL,
+		.mode = WGPUCallbackMode_AllowSpontaneous,
+		.callback = gowebgpu_pop_error_callback_c,
+		.userdata1 = error_userdata,
+		.userdata2 = NULL,
+	};
+	wgpuDevicePopErrorScope(device, callbackInfo);
+}
 
 static inline WGPUBindGroup gowebgpu_device_create_bind_group(WGPUDevice device, WGPUBindGroupDescriptor const * descriptor, void * error_userdata) {
 	WGPUBindGroup ref = NULL;
 	wgpuDevicePushErrorScope(device, WGPUErrorFilter_Validation);
 	ref = wgpuDeviceCreateBindGroup(device, descriptor);
-	wgpuDevicePopErrorScope(device, gowebgpu_error_callback_c, error_userdata);
+	gowebgpu_device_pop_error_scope(device, error_userdata);
 	return ref;
 }
 
@@ -21,7 +32,7 @@ static inline WGPUBindGroupLayout gowebgpu_device_create_bind_group_layout(WGPUD
 	WGPUBindGroupLayout ref = NULL;
 	wgpuDevicePushErrorScope(device, WGPUErrorFilter_Validation);
 	ref = wgpuDeviceCreateBindGroupLayout(device, descriptor);
-	wgpuDevicePopErrorScope(device, gowebgpu_error_callback_c, error_userdata);
+	gowebgpu_device_pop_error_scope(device, error_userdata);
 	return ref;
 }
 
@@ -29,7 +40,7 @@ static inline WGPUBuffer gowebgpu_device_create_buffer(WGPUDevice device, WGPUBu
 	WGPUBuffer ref = NULL;
 	wgpuDevicePushErrorScope(device, WGPUErrorFilter_Validation);
 	ref = wgpuDeviceCreateBuffer(device, descriptor);
-	wgpuDevicePopErrorScope(device, gowebgpu_error_callback_c, error_userdata);
+	gowebgpu_device_pop_error_scope(device, error_userdata);
 	return ref;
 }
 
@@ -37,7 +48,7 @@ static inline WGPUCommandEncoder gowebgpu_device_create_command_encoder(WGPUDevi
 	WGPUCommandEncoder ref = NULL;
 	wgpuDevicePushErrorScope(device, WGPUErrorFilter_Validation);
 	ref = wgpuDeviceCreateCommandEncoder(device, descriptor);
-	wgpuDevicePopErrorScope(device, gowebgpu_error_callback_c, error_userdata);
+	gowebgpu_device_pop_error_scope(device, error_userdata);
 	return ref;
 }
 
@@ -45,7 +56,7 @@ static inline WGPUComputePipeline gowebgpu_device_create_compute_pipeline(WGPUDe
 	WGPUComputePipeline ref = NULL;
 	wgpuDevicePushErrorScope(device, WGPUErrorFilter_Validation);
 	ref = wgpuDeviceCreateComputePipeline(device, descriptor);
-	wgpuDevicePopErrorScope(device, gowebgpu_error_callback_c, error_userdata);
+	gowebgpu_device_pop_error_scope(device, error_userdata);
 	return ref;
 }
 
@@ -53,7 +64,7 @@ static inline WGPUPipelineLayout gowebgpu_device_create_pipeline_layout(WGPUDevi
 	WGPUPipelineLayout ref = NULL;
 	wgpuDevicePushErrorScope(device, WGPUErrorFilter_Validation);
 	ref = wgpuDeviceCreatePipelineLayout(device, descriptor);
-	wgpuDevicePopErrorScope(device, gowebgpu_error_callback_c, error_userdata);
+	gowebgpu_device_pop_error_scope(device, error_userdata);
 	return ref;
 }
 
@@ -61,7 +72,7 @@ static inline WGPUQuerySet gowebgpu_device_create_query_set(WGPUDevice device, W
 	WGPUQuerySet ref = NULL;
 	wgpuDevicePushErrorScope(device, WGPUErrorFilter_Validation);
 	ref = wgpuDeviceCreateQuerySet(device, descriptor);
-	wgpuDevicePopErrorScope(device, gowebgpu_error_callback_c, error_userdata);
+	gowebgpu_device_pop_error_scope(device, error_userdata);
 	return ref;
 }
 
@@ -69,7 +80,7 @@ static inline WGPURenderPipeline gowebgpu_device_create_render_pipeline(WGPUDevi
 	WGPURenderPipeline ref = NULL;
 	wgpuDevicePushErrorScope(device, WGPUErrorFilter_Validation);
 	ref = wgpuDeviceCreateRenderPipeline(device, descriptor);
-	wgpuDevicePopErrorScope(device, gowebgpu_error_callback_c, error_userdata);
+	gowebgpu_device_pop_error_scope(device, error_userdata);
 	return ref;
 }
 
@@ -77,7 +88,7 @@ static inline WGPUSampler gowebgpu_device_create_sampler(WGPUDevice device, WGPU
 	WGPUSampler ref = NULL;
 	wgpuDevicePushErrorScope(device, WGPUErrorFilter_Validation);
 	ref = wgpuDeviceCreateSampler(device, descriptor);
-	wgpuDevicePopErrorScope(device, gowebgpu_error_callback_c, error_userdata);
+	gowebgpu_device_pop_error_scope(device, error_userdata);
 	return ref;
 }
 
@@ -85,7 +96,7 @@ static inline WGPUShaderModule gowebgpu_device_create_shader_module(WGPUDevice d
 	WGPUShaderModule ref = NULL;
 	wgpuDevicePushErrorScope(device, WGPUErrorFilter_Validation);
 	ref = wgpuDeviceCreateShaderModule(device, descriptor);
-	wgpuDevicePopErrorScope(device, gowebgpu_error_callback_c, error_userdata);
+	gowebgpu_device_pop_error_scope(device, error_userdata);
 	return ref;
 }
 
@@ -93,7 +104,7 @@ static inline WGPUTexture gowebgpu_device_create_texture(WGPUDevice device, WGPU
 	WGPUTexture ref = NULL;
 	wgpuDevicePushErrorScope(device, WGPUErrorFilter_Validation);
 	ref = wgpuDeviceCreateTexture(device, descriptor);
-	wgpuDevicePopErrorScope(device, gowebgpu_error_callback_c, error_userdata);
+	gowebgpu_device_pop_error_scope(device, error_userdata);
 	return ref;
 }
 
@@ -112,11 +123,11 @@ type Device struct {
 type errorCallback func(typ ErrorType, message string)
 
 //export gowebgpu_error_callback_go
-func gowebgpu_error_callback_go(_type C.WGPUErrorType, message *C.char, userdata unsafe.Pointer) {
-	handle := cgo.Handle(userdata)
+func gowebgpu_error_callback_go(_type C.WGPUErrorType, message C.WGPUStringView, userdata unsafe.Pointer, _userdata2 unsafe.Pointer) {
+	handle := *(*cgo.Handle)(userdata)
 	cb, ok := handle.Value().(errorCallback)
 	if ok {
-		cb(ErrorType(_type), C.GoString(message))
+		cb(ErrorType(_type), goStringView(message))
 	}
 }
 
@@ -130,7 +141,7 @@ func (p *Device) CreateBindGroup(descriptor *BindGroupDescriptor) (*BindGroup, e
 			label := C.CString(descriptor.Label)
 			defer C.free(unsafe.Pointer(label))
 
-			desc.label = label
+			desc.label = cStringView(label)
 		}
 
 		if descriptor.Layout != nil {
@@ -179,7 +190,7 @@ func (p *Device) CreateBindGroup(descriptor *BindGroupDescriptor) (*BindGroup, e
 	ref := C.gowebgpu_device_create_bind_group(
 		p.ref,
 		&desc,
-		unsafe.Pointer(errorCallbackHandle),
+		unsafe.Pointer(&errorCallbackHandle),
 	)
 	if err != nil {
 		C.wgpuBindGroupRelease(ref)
@@ -228,7 +239,7 @@ func (p *Device) CreateBindGroupLayout(descriptor *BindGroupLayoutDescriptor) (*
 			label := C.CString(descriptor.Label)
 			defer C.free(unsafe.Pointer(label))
 
-			desc.label = label
+			desc.label = cStringView(label)
 		}
 
 		entryCount := len(descriptor.Entries)
@@ -242,7 +253,7 @@ func (p *Device) CreateBindGroupLayout(descriptor *BindGroupLayoutDescriptor) (*
 				entriesSlice[i] = C.WGPUBindGroupLayoutEntry{
 					nextInChain: nil,
 					binding:     C.uint32_t(v.Binding),
-					visibility:  C.WGPUShaderStageFlags(v.Visibility),
+					visibility:  C.WGPUShaderStage(v.Visibility),
 					buffer: C.WGPUBufferBindingLayout{
 						nextInChain:      nil,
 						_type:            C.WGPUBufferBindingType(v.Buffer.Type),
@@ -283,7 +294,7 @@ func (p *Device) CreateBindGroupLayout(descriptor *BindGroupLayoutDescriptor) (*
 	ref := C.gowebgpu_device_create_bind_group_layout(
 		p.ref,
 		&desc,
-		unsafe.Pointer(errorCallbackHandle),
+		unsafe.Pointer(&errorCallbackHandle),
 	)
 	if err != nil {
 		C.wgpuBindGroupLayoutRelease(ref)
@@ -301,10 +312,10 @@ func (p *Device) CreateBuffer(descriptor *BufferDescriptor) (*Buffer, error) {
 			label := C.CString(descriptor.Label)
 			defer C.free(unsafe.Pointer(label))
 
-			desc.label = label
+			desc.label = cStringView(label)
 		}
 
-		desc.usage = C.WGPUBufferUsageFlags(descriptor.Usage)
+		desc.usage = C.WGPUBufferUsage(descriptor.Usage)
 		desc.size = C.uint64_t(descriptor.Size)
 		desc.mappedAtCreation = cBool(descriptor.MappedAtCreation)
 	}
@@ -319,14 +330,14 @@ func (p *Device) CreateBuffer(descriptor *BufferDescriptor) (*Buffer, error) {
 	ref := C.gowebgpu_device_create_buffer(
 		p.ref,
 		&desc,
-		unsafe.Pointer(errorCallbackHandle),
+		unsafe.Pointer(&errorCallbackHandle),
 	)
 	if err != nil {
 		C.wgpuBufferRelease(ref)
 		return nil, err
 	}
 
-	C.wgpuDeviceReference(p.ref)
+	C.wgpuDeviceAddRef(p.ref)
 	return &Buffer{deviceRef: p.ref, ref: ref}, nil
 }
 
@@ -338,7 +349,7 @@ func (p *Device) CreateCommandEncoder(descriptor *CommandEncoderDescriptor) (*Co
 		defer C.free(unsafe.Pointer(label))
 
 		desc = &C.WGPUCommandEncoderDescriptor{
-			label: label,
+			label: cStringView(label),
 		}
 	}
 
@@ -352,14 +363,14 @@ func (p *Device) CreateCommandEncoder(descriptor *CommandEncoderDescriptor) (*Co
 	ref := C.gowebgpu_device_create_command_encoder(
 		p.ref,
 		desc,
-		unsafe.Pointer(errorCallbackHandle),
+		unsafe.Pointer(&errorCallbackHandle),
 	)
 	if err != nil {
 		C.wgpuCommandEncoderRelease(ref)
 		return nil, err
 	}
 
-	C.wgpuDeviceReference(p.ref)
+	C.wgpuDeviceAddRef(p.ref)
 	return &CommandEncoder{deviceRef: p.ref, ref: ref}, nil
 }
 
@@ -382,7 +393,7 @@ func (p *Device) CreateComputePipeline(descriptor *ComputePipelineDescriptor) (*
 			label := C.CString(descriptor.Label)
 			defer C.free(unsafe.Pointer(label))
 
-			desc.label = label
+			desc.label = cStringView(label)
 		}
 
 		if descriptor.Layout != nil {
@@ -397,7 +408,7 @@ func (p *Device) CreateComputePipeline(descriptor *ComputePipelineDescriptor) (*
 			entryPoint := C.CString(descriptor.Compute.EntryPoint)
 			defer C.free(unsafe.Pointer(entryPoint))
 
-			compute.entryPoint = entryPoint
+			compute.entryPoint = cStringView(entryPoint)
 		}
 		desc.compute = compute
 	}
@@ -412,7 +423,7 @@ func (p *Device) CreateComputePipeline(descriptor *ComputePipelineDescriptor) (*
 	ref := C.gowebgpu_device_create_compute_pipeline(
 		p.ref,
 		&desc,
-		unsafe.Pointer(errorCallbackHandle),
+		unsafe.Pointer(&errorCallbackHandle),
 	)
 	if err != nil {
 		C.wgpuComputePipelineRelease(ref)
@@ -442,7 +453,7 @@ func (p *Device) CreatePipelineLayout(descriptor *PipelineLayoutDescriptor) (*Pi
 			label := C.CString(descriptor.Label)
 			defer C.free(unsafe.Pointer(label))
 
-			desc.label = label
+			desc.label = cStringView(label)
 		}
 
 		bindGroupLayoutCount := len(descriptor.BindGroupLayouts)
@@ -475,7 +486,7 @@ func (p *Device) CreatePipelineLayout(descriptor *PipelineLayoutDescriptor) (*Pi
 
 			for i, v := range descriptor.PushConstantRanges {
 				pushConstantRangesSlice[i] = C.WGPUPushConstantRange{
-					stages: C.WGPUShaderStageFlags(v.Stages),
+					stages: C.WGPUShaderStage(v.Stages),
 					start:  C.uint32_t(v.Start),
 					end:    C.uint32_t(v.End),
 				}
@@ -500,7 +511,7 @@ func (p *Device) CreatePipelineLayout(descriptor *PipelineLayoutDescriptor) (*Pi
 	ref := C.gowebgpu_device_create_pipeline_layout(
 		p.ref,
 		&desc,
-		unsafe.Pointer(errorCallbackHandle),
+		unsafe.Pointer(&errorCallbackHandle),
 	)
 	if err != nil {
 		C.wgpuPipelineLayoutRelease(ref)
@@ -524,7 +535,7 @@ func (p *Device) CreateQuerySet(descriptor *QuerySetDescriptor) (*QuerySet, erro
 		if descriptor.Label != "" {
 			label := C.CString(descriptor.Label)
 			defer C.free(unsafe.Pointer(label))
-			desc.label = label
+			desc.label = cStringView(label)
 		}
 
 		desc._type = C.WGPUQueryType(descriptor.Type)
@@ -554,7 +565,7 @@ func (p *Device) CreateQuerySet(descriptor *QuerySetDescriptor) (*QuerySet, erro
 	ref := C.gowebgpu_device_create_query_set(
 		p.ref,
 		&desc,
-		unsafe.Pointer(errorCallbackHandle),
+		unsafe.Pointer(&errorCallbackHandle),
 	)
 	if err != nil {
 		C.wgpuQuerySetRelease(ref)
@@ -580,7 +591,7 @@ func (p *Device) CreateRenderBundleEncoder(descriptor *RenderBundleEncoderDescri
 		if descriptor.Label != "" {
 			label := C.CString(descriptor.Label)
 			defer C.free(unsafe.Pointer(label))
-			desc.label = label
+			desc.label = cStringView(label)
 		}
 
 		colorFormatCount := len(descriptor.ColorFormats)
@@ -694,7 +705,7 @@ func (p *Device) CreateRenderPipeline(descriptor *RenderPipelineDescriptor) (*Re
 			label := C.CString(descriptor.Label)
 			defer C.free(unsafe.Pointer(label))
 
-			desc.label = label
+			desc.label = cStringView(label)
 		}
 
 		if descriptor.Layout != nil {
@@ -715,7 +726,7 @@ func (p *Device) CreateRenderPipeline(descriptor *RenderPipelineDescriptor) (*Re
 				entryPoint := C.CString(vertex.EntryPoint)
 				defer C.free(unsafe.Pointer(entryPoint))
 
-				vert.entryPoint = entryPoint
+				vert.entryPoint = cStringView(entryPoint)
 			}
 
 			bufferCount := len(vertex.Buffers)
@@ -775,7 +786,11 @@ func (p *Device) CreateRenderPipeline(descriptor *RenderPipelineDescriptor) (*Re
 
 			ds.nextInChain = nil
 			ds.format = C.WGPUTextureFormat(depthStencil.Format)
-			ds.depthWriteEnabled = cBool(depthStencil.DepthWriteEnabled)
+			if depthStencil.DepthWriteEnabled {
+				ds.depthWriteEnabled = C.WGPUOptionalBool_True
+			} else {
+				ds.depthWriteEnabled = C.WGPUOptionalBool_False
+			}
 			ds.depthCompare = C.WGPUCompareFunction(depthStencil.DepthCompare)
 			ds.stencilFront = C.WGPUStencilFaceState{
 				compare:     C.WGPUCompareFunction(depthStencil.StencilFront.Compare),
@@ -815,7 +830,7 @@ func (p *Device) CreateRenderPipeline(descriptor *RenderPipelineDescriptor) (*Re
 				entryPoint := C.CString(fragment.EntryPoint)
 				defer C.free(unsafe.Pointer(entryPoint))
 
-				frag.entryPoint = entryPoint
+				frag.entryPoint = cStringView(entryPoint)
 			}
 
 			if fragment.Module != nil {
@@ -832,7 +847,7 @@ func (p *Device) CreateRenderPipeline(descriptor *RenderPipelineDescriptor) (*Re
 				for i, v := range fragment.Targets {
 					target := C.WGPUColorTargetState{
 						format:    C.WGPUTextureFormat(v.Format),
-						writeMask: C.WGPUColorWriteMaskFlags(v.WriteMask),
+						writeMask: C.WGPUColorWriteMask(v.WriteMask),
 					}
 
 					if v.Blend != nil {
@@ -879,7 +894,7 @@ func (p *Device) CreateRenderPipeline(descriptor *RenderPipelineDescriptor) (*Re
 	ref := C.gowebgpu_device_create_render_pipeline(
 		p.ref,
 		&desc,
-		unsafe.Pointer(errorCallbackHandle),
+		unsafe.Pointer(&errorCallbackHandle),
 	)
 	if err != nil {
 		C.wgpuRenderPipelineRelease(ref)
@@ -910,7 +925,7 @@ func (p *Device) CreateSampler(descriptor *SamplerDescriptor) (*Sampler, error) 
 			label := C.CString(descriptor.Label)
 			defer C.free(unsafe.Pointer(label))
 
-			desc.label = label
+			desc.label = cStringView(label)
 		}
 	}
 
@@ -924,7 +939,7 @@ func (p *Device) CreateSampler(descriptor *SamplerDescriptor) (*Sampler, error) 
 	ref := C.gowebgpu_device_create_sampler(
 		p.ref,
 		desc,
-		unsafe.Pointer(errorCallbackHandle),
+		unsafe.Pointer(&errorCallbackHandle),
 	)
 	if err != nil {
 		C.wgpuSamplerRelease(ref)
@@ -959,12 +974,12 @@ func (p *Device) CreateShaderModule(descriptor *ShaderModuleDescriptor) (*Shader
 			label := C.CString(descriptor.Label)
 			defer C.free(unsafe.Pointer(label))
 
-			desc.label = label
+			desc.label = cStringView(label)
 		}
 
 		switch {
 		case descriptor.SPIRVDescriptor != nil:
-			spirv := (*C.WGPUShaderModuleSPIRVDescriptor)(C.malloc(C.size_t(unsafe.Sizeof(C.WGPUShaderModuleSPIRVDescriptor{}))))
+			spirv := (*C.WGPUShaderSourceSPIRV)(C.malloc(C.size_t(unsafe.Sizeof(C.WGPUShaderSourceSPIRV{}))))
 			defer C.free(unsafe.Pointer(spirv))
 
 			codeSize := len(descriptor.SPIRVDescriptor.Code)
@@ -980,39 +995,39 @@ func (p *Device) CreateShaderModule(descriptor *ShaderModuleDescriptor) (*Shader
 			}
 
 			spirv.chain.next = nil
-			spirv.chain.sType = C.WGPUSType_ShaderModuleSPIRVDescriptor
+			spirv.chain.sType = C.WGPUSType_ShaderSourceSPIRV
 
 			desc.nextInChain = (*C.WGPUChainedStruct)(unsafe.Pointer(spirv))
 
 		case descriptor.WGSLDescriptor != nil:
-			wgsl := (*C.WGPUShaderModuleWGSLDescriptor)(C.malloc(C.size_t(unsafe.Sizeof(C.WGPUShaderModuleWGSLDescriptor{}))))
+			wgsl := (*C.WGPUShaderSourceWGSL)(C.malloc(C.size_t(unsafe.Sizeof(C.WGPUShaderSourceWGSL{}))))
 			defer C.free(unsafe.Pointer(wgsl))
 
 			if descriptor.WGSLDescriptor.Code != "" {
 				code := C.CString(descriptor.WGSLDescriptor.Code)
 				defer C.free(unsafe.Pointer(code))
 
-				wgsl.code = code
+				wgsl.code = cStringView(code)
 			} else {
-				wgsl.code = nil
+				wgsl.code = C.WGPUStringView{}
 			}
 
 			wgsl.chain.next = nil
-			wgsl.chain.sType = C.WGPUSType_ShaderModuleWGSLDescriptor
+			wgsl.chain.sType = C.WGPUSType_ShaderSourceWGSL
 
 			desc.nextInChain = (*C.WGPUChainedStruct)(unsafe.Pointer(wgsl))
 
 		case descriptor.GLSLDescriptor != nil:
-			glsl := (*C.WGPUShaderModuleGLSLDescriptor)(C.malloc(C.size_t(unsafe.Sizeof(C.WGPUShaderModuleGLSLDescriptor{}))))
+			glsl := (*C.WGPUShaderSourceGLSL)(C.malloc(C.size_t(unsafe.Sizeof(C.WGPUShaderSourceGLSL{}))))
 			defer C.free(unsafe.Pointer(glsl))
 
 			if descriptor.GLSLDescriptor.Code != "" {
 				code := C.CString(descriptor.GLSLDescriptor.Code)
 				defer C.free(unsafe.Pointer(code))
 
-				glsl.code = code
+				glsl.code = cStringView(code)
 			} else {
-				glsl.code = nil
+				glsl.code = C.WGPUStringView{}
 			}
 
 			defineCount := len(descriptor.GLSLDescriptor.Defines)
@@ -1030,8 +1045,8 @@ func (p *Device) CreateShaderModule(descriptor *ShaderModuleDescriptor) (*Shader
 					defer C.free(unsafe.Pointer(valuePtr))
 
 					shaderDefinesSlice[index] = C.WGPUShaderDefine{
-						name:  namePtr,
-						value: valuePtr,
+						name:  cStringView(namePtr),
+						value: cStringView(valuePtr),
 					}
 					index++
 				}
@@ -1045,7 +1060,7 @@ func (p *Device) CreateShaderModule(descriptor *ShaderModuleDescriptor) (*Shader
 
 			glsl.stage = C.WGPUShaderStage(descriptor.GLSLDescriptor.ShaderStage)
 			glsl.chain.next = nil
-			glsl.chain.sType = C.WGPUSType_ShaderModuleGLSLDescriptor
+			glsl.chain.sType = C.WGPUSType_ShaderSourceGLSL
 
 			desc.nextInChain = (*C.WGPUChainedStruct)(unsafe.Pointer(glsl))
 		}
@@ -1061,7 +1076,7 @@ func (p *Device) CreateShaderModule(descriptor *ShaderModuleDescriptor) (*Shader
 	ref := C.gowebgpu_device_create_shader_module(
 		p.ref,
 		&desc,
-		unsafe.Pointer(errorCallbackHandle),
+		unsafe.Pointer(&errorCallbackHandle),
 	)
 	if err != nil {
 		C.wgpuShaderModuleRelease(ref)
@@ -1076,7 +1091,7 @@ func (p *Device) CreateTexture(descriptor *TextureDescriptor) (*Texture, error) 
 
 	if descriptor != nil {
 		desc = C.WGPUTextureDescriptor{
-			usage:     C.WGPUTextureUsageFlags(descriptor.Usage),
+			usage:     C.WGPUTextureUsage(descriptor.Usage),
 			dimension: C.WGPUTextureDimension(descriptor.Dimension),
 			size: C.WGPUExtent3D{
 				width:              C.uint32_t(descriptor.Size.Width),
@@ -1092,7 +1107,7 @@ func (p *Device) CreateTexture(descriptor *TextureDescriptor) (*Texture, error) 
 			label := C.CString(descriptor.Label)
 			defer C.free(unsafe.Pointer(label))
 
-			desc.label = label
+			desc.label = cStringView(label)
 		}
 	}
 
@@ -1106,38 +1121,42 @@ func (p *Device) CreateTexture(descriptor *TextureDescriptor) (*Texture, error) 
 	ref := C.gowebgpu_device_create_texture(
 		p.ref,
 		&desc,
-		unsafe.Pointer(errorCallbackHandle),
+		unsafe.Pointer(&errorCallbackHandle),
 	)
 	if err != nil {
 		C.wgpuTextureRelease(ref)
 		return nil, err
 	}
 
-	C.wgpuDeviceReference(p.ref)
+	C.wgpuDeviceAddRef(p.ref)
 	return &Texture{deviceRef: p.ref, ref: ref}, nil
 }
 
 func (p *Device) EnumerateFeatures() []FeatureName {
-	size := C.wgpuDeviceEnumerateFeatures(p.ref, nil)
-	if size == 0 {
+	var supportedFeatures C.WGPUSupportedFeatures
+	C.wgpuDeviceGetFeatures(p.ref, &supportedFeatures)
+	defer C.wgpuSupportedFeaturesFreeMembers(supportedFeatures)
+	if supportedFeatures.featureCount == 0 || supportedFeatures.features == nil {
 		return nil
 	}
 
+	size := int(supportedFeatures.featureCount)
 	features := make([]FeatureName, size)
-	C.wgpuDeviceEnumerateFeatures(p.ref, (*C.WGPUFeatureName)(unsafe.Pointer(&features[0])))
+	copy(features, unsafe.Slice((*FeatureName)(unsafe.Pointer(supportedFeatures.features)), size))
 	return features
 }
 
 func (p *Device) GetLimits() SupportedLimits {
-	var supportedLimits C.WGPUSupportedLimits
+	var limits C.WGPULimits
 
-	extras := (*C.WGPUSupportedLimitsExtras)(C.malloc(C.size_t(unsafe.Sizeof(C.WGPUSupportedLimitsExtras{}))))
+	extras := (*C.WGPUNativeLimits)(C.malloc(C.size_t(unsafe.Sizeof(C.WGPUNativeLimits{}))))
 	defer C.free(unsafe.Pointer(extras))
-	supportedLimits.nextInChain = (*C.WGPUChainedStructOut)(unsafe.Pointer(extras))
+	limits.nextInChain = (*C.WGPUChainedStructOut)(unsafe.Pointer(extras))
+	extras.chain.next = nil
+	extras.chain.sType = C.WGPUSType_NativeLimits
 
-	C.wgpuDeviceGetLimits(p.ref, &supportedLimits)
+	C.wgpuDeviceGetLimits(p.ref, &limits)
 
-	limits := supportedLimits.limits
 	return SupportedLimits{
 		Limits{
 			MaxTextureDimension1D:                     uint32(limits.maxTextureDimension1D),
@@ -1161,7 +1180,7 @@ func (p *Device) GetLimits() SupportedLimits {
 			MaxBufferSize:                             uint64(limits.maxBufferSize),
 			MaxVertexAttributes:                       uint32(limits.maxVertexAttributes),
 			MaxVertexBufferArrayStride:                uint32(limits.maxVertexBufferArrayStride),
-			MaxInterStageShaderComponents:             uint32(limits.maxInterStageShaderComponents),
+			MaxInterStageShaderComponents:             0,
 			MaxInterStageShaderVariables:              uint32(limits.maxInterStageShaderVariables),
 			MaxColorAttachments:                       uint32(limits.maxColorAttachments),
 			MaxComputeWorkgroupStorageSize:            uint32(limits.maxComputeWorkgroupStorageSize),
@@ -1171,14 +1190,14 @@ func (p *Device) GetLimits() SupportedLimits {
 			MaxComputeWorkgroupSizeZ:                  uint32(limits.maxComputeWorkgroupSizeZ),
 			MaxComputeWorkgroupsPerDimension:          uint32(limits.maxComputeWorkgroupsPerDimension),
 
-			MaxPushConstantSize: uint32(extras.limits.maxPushConstantSize),
+			MaxPushConstantSize: uint32(extras.maxPushConstantSize),
 		},
 	}
 }
 
 func (p *Device) GetQueue() *Queue {
 	ref := C.wgpuDeviceGetQueue(p.ref)
-	C.wgpuDeviceReference(p.ref)
+	C.wgpuDeviceAddRef(p.ref)
 	return &Queue{deviceRef: p.ref, ref: ref}
 }
 
@@ -1188,12 +1207,10 @@ func (p *Device) HasFeature(feature FeatureName) bool {
 }
 
 func (p *Device) Poll(wait bool, wrappedSubmissionIndex *WrappedSubmissionIndex) (queueEmpty bool) {
-	var index *C.WGPUWrappedSubmissionIndex
+	var index *C.WGPUSubmissionIndex
 	if wrappedSubmissionIndex != nil {
-		index = &C.WGPUWrappedSubmissionIndex{
-			queue:           wrappedSubmissionIndex.Queue.ref,
-			submissionIndex: C.WGPUSubmissionIndex(wrappedSubmissionIndex.SubmissionIndex),
-		}
+		idx := C.WGPUSubmissionIndex(wrappedSubmissionIndex.SubmissionIndex)
+		index = &idx
 	}
 
 	return goBool(C.wgpuDevicePoll(p.ref, cBool(wait), index))

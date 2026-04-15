@@ -7,13 +7,27 @@ package wgpu
 #include <stdlib.h>
 #include "./lib/wgpu.h"
 
-extern void gowebgpu_error_callback_c(WGPUErrorType type, char const * message, void * userdata);
+extern void gowebgpu_pop_error_callback_c(WGPUPopErrorScopeStatus status, WGPUErrorType type, WGPUStringView message, void * userdata1, void * userdata2);
 
-static inline WGPUTexture gowebgpu_surface_get_current_texture(WGPUSurface surface, WGPUDevice device, void * error_userdata) {
-	WGPUSurfaceTexture ref;
+static inline void gowebgpu_surface_pop_error_scope(WGPUDevice device, void * error_userdata) {
+	WGPUPopErrorScopeCallbackInfo callbackInfo = {
+		.nextInChain = NULL,
+		.mode = WGPUCallbackMode_AllowSpontaneous,
+		.callback = gowebgpu_pop_error_callback_c,
+		.userdata1 = error_userdata,
+		.userdata2 = NULL,
+	};
+	wgpuDevicePopErrorScope(device, callbackInfo);
+}
+
+static inline WGPUTexture gowebgpu_surface_get_current_texture(WGPUSurface surface, WGPUDevice device, WGPUSurfaceGetCurrentTextureStatus * status_out, void * error_userdata) {
+	WGPUSurfaceTexture ref = {0};
 	wgpuDevicePushErrorScope(device, WGPUErrorFilter_Validation);
 	wgpuSurfaceGetCurrentTexture(surface, &ref);
-	wgpuDevicePopErrorScope(device, gowebgpu_error_callback_c, error_userdata);
+	if (status_out != NULL) {
+		*status_out = ref.status;
+	}
+	gowebgpu_surface_pop_error_scope(device, error_userdata);
 	return ref.texture;
 }
 
@@ -79,7 +93,7 @@ func (p *Surface) Configure(adapter *Adapter, device *Device, config *SurfaceCon
 		cfg = &C.WGPUSurfaceConfiguration{
 			device:      p.deviceRef,
 			format:      C.WGPUTextureFormat(config.Format),
-			usage:       C.WGPUTextureUsageFlags(config.Usage),
+			usage:       C.WGPUTextureUsage(config.Usage),
 			alphaMode:   C.WGPUCompositeAlphaMode(config.AlphaMode),
 			width:       C.uint32_t(config.Width),
 			height:      C.uint32_t(config.Height),
@@ -111,9 +125,11 @@ func (p *Surface) GetCurrentTexture() (*Texture, error) {
 	errorCallbackHandle := cgo.NewHandle(cb)
 	defer errorCallbackHandle.Delete()
 
+	var status C.WGPUSurfaceGetCurrentTextureStatus
 	ref := C.gowebgpu_surface_get_current_texture(
 		p.ref,
 		p.deviceRef,
+		&status,
 		unsafe.Pointer(errorCallbackHandle),
 	)
 	if err != nil {
@@ -123,6 +139,14 @@ func (p *Surface) GetCurrentTexture() (*Texture, error) {
 		return nil, err
 	}
 
+	if status != C.WGPUSurfaceGetCurrentTextureStatus_SuccessOptimal && status != C.WGPUSurfaceGetCurrentTextureStatus_SuccessSuboptimal {
+		if ref != nil {
+			C.wgpuTextureRelease(ref)
+		}
+		return nil, errors.New("wgpu.(*Surface).GetCurrentTexture(): surface status " + SurfaceGetCurrentTextureStatus(status).String())
+	}
+
+	C.wgpuDeviceAddRef(p.deviceRef)
 	return &Texture{p.deviceRef, ref}, nil
 }
 

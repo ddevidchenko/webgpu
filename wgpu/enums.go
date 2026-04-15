@@ -5,10 +5,10 @@ package wgpu
 type AdapterType uint32
 
 const (
-	AdapterTypeDiscreteGPU   AdapterType = 0x00000000
-	AdapterTypeIntegratedGPU AdapterType = 0x00000001
-	AdapterTypeCPU           AdapterType = 0x00000002
-	AdapterTypeUnknown       AdapterType = 0x00000003
+	AdapterTypeDiscreteGPU   AdapterType = 0x00000001
+	AdapterTypeIntegratedGPU AdapterType = 0x00000002
+	AdapterTypeCPU           AdapterType = 0x00000003
+	AdapterTypeUnknown       AdapterType = 0x00000004
 )
 
 func (v AdapterType) String() string {
@@ -29,9 +29,9 @@ func (v AdapterType) String() string {
 type AddressMode uint32
 
 const (
-	AddressModeRepeat       AddressMode = 0x00000000
-	AddressModeMirrorRepeat AddressMode = 0x00000001
-	AddressModeClampToEdge  AddressMode = 0x00000002
+	AddressModeClampToEdge  AddressMode = 0x00000001
+	AddressModeRepeat       AddressMode = 0x00000002
+	AddressModeMirrorRepeat AddressMode = 0x00000003
 )
 
 func (v AddressMode) String() string {
@@ -89,19 +89,19 @@ func (v BackendType) String() string {
 type BlendFactor uint32
 
 const (
-	BlendFactorZero              BlendFactor = 0x00000000
-	BlendFactorOne               BlendFactor = 0x00000001
-	BlendFactorSrc               BlendFactor = 0x00000002
-	BlendFactorOneMinusSrc       BlendFactor = 0x00000003
-	BlendFactorSrcAlpha          BlendFactor = 0x00000004
-	BlendFactorOneMinusSrcAlpha  BlendFactor = 0x00000005
-	BlendFactorDst               BlendFactor = 0x00000006
-	BlendFactorOneMinusDst       BlendFactor = 0x00000007
-	BlendFactorDstAlpha          BlendFactor = 0x00000008
-	BlendFactorOneMinusDstAlpha  BlendFactor = 0x00000009
-	BlendFactorSrcAlphaSaturated BlendFactor = 0x0000000A
-	BlendFactorConstant          BlendFactor = 0x0000000B
-	BlendFactorOneMinusConstant  BlendFactor = 0x0000000C
+	BlendFactorZero              BlendFactor = 0x00000001
+	BlendFactorOne               BlendFactor = 0x00000002
+	BlendFactorSrc               BlendFactor = 0x00000003
+	BlendFactorOneMinusSrc       BlendFactor = 0x00000004
+	BlendFactorSrcAlpha          BlendFactor = 0x00000005
+	BlendFactorOneMinusSrcAlpha  BlendFactor = 0x00000006
+	BlendFactorDst               BlendFactor = 0x00000007
+	BlendFactorOneMinusDst       BlendFactor = 0x00000008
+	BlendFactorDstAlpha          BlendFactor = 0x00000009
+	BlendFactorOneMinusDstAlpha  BlendFactor = 0x0000000A
+	BlendFactorSrcAlphaSaturated BlendFactor = 0x0000000B
+	BlendFactorConstant          BlendFactor = 0x0000000C
+	BlendFactorOneMinusConstant  BlendFactor = 0x0000000D
 )
 
 func (v BlendFactor) String() string {
@@ -140,11 +140,11 @@ func (v BlendFactor) String() string {
 type BlendOperation uint32
 
 const (
-	BlendOperationAdd             BlendOperation = 0x00000000
-	BlendOperationSubtract        BlendOperation = 0x00000001
-	BlendOperationReverseSubtract BlendOperation = 0x00000002
-	BlendOperationMin             BlendOperation = 0x00000003
-	BlendOperationMax             BlendOperation = 0x00000004
+	BlendOperationAdd             BlendOperation = 0x00000001
+	BlendOperationSubtract        BlendOperation = 0x00000002
+	BlendOperationReverseSubtract BlendOperation = 0x00000003
+	BlendOperationMin             BlendOperation = 0x00000004
+	BlendOperationMax             BlendOperation = 0x00000005
 )
 
 func (v BlendOperation) String() string {
@@ -167,10 +167,10 @@ func (v BlendOperation) String() string {
 type BufferBindingType uint32
 
 const (
-	BufferBindingTypeUndefined       BufferBindingType = 0x00000000
-	BufferBindingTypeUniform         BufferBindingType = 0x00000001
-	BufferBindingTypeStorage         BufferBindingType = 0x00000002
-	BufferBindingTypeReadOnlyStorage BufferBindingType = 0x00000003
+	BufferBindingTypeUndefined       BufferBindingType = 0x00000001
+	BufferBindingTypeUniform         BufferBindingType = 0x00000002
+	BufferBindingTypeStorage         BufferBindingType = 0x00000003
+	BufferBindingTypeReadOnlyStorage BufferBindingType = 0x00000004
 )
 
 func (v BufferBindingType) String() string {
@@ -191,37 +191,25 @@ func (v BufferBindingType) String() string {
 type BufferMapAsyncStatus uint32
 
 const (
-	BufferMapAsyncStatusSuccess                 BufferMapAsyncStatus = 0x00000000
-	BufferMapAsyncStatusValidationError         BufferMapAsyncStatus = 0x00000001
-	BufferMapAsyncStatusUnknown                 BufferMapAsyncStatus = 0x00000002
-	BufferMapAsyncStatusDeviceLost              BufferMapAsyncStatus = 0x00000003
-	BufferMapAsyncStatusDestroyedBeforeCallback BufferMapAsyncStatus = 0x00000004
-	BufferMapAsyncStatusUnmappedBeforeCallback  BufferMapAsyncStatus = 0x00000005
-	BufferMapAsyncStatusMappingAlreadyPending   BufferMapAsyncStatus = 0x00000006
-	BufferMapAsyncStatusOffsetOutOfRange        BufferMapAsyncStatus = 0x00000007
-	BufferMapAsyncStatusSizeOutOfRange          BufferMapAsyncStatus = 0x00000008
+	BufferMapAsyncStatusSuccess         BufferMapAsyncStatus = 0x00000001
+	BufferMapAsyncStatusInstanceDropped BufferMapAsyncStatus = 0x00000002
+	BufferMapAsyncStatusError           BufferMapAsyncStatus = 0x00000003
+	BufferMapAsyncStatusAborted         BufferMapAsyncStatus = 0x00000004
+	BufferMapAsyncStatusUnknown         BufferMapAsyncStatus = 0x00000005
 )
 
 func (v BufferMapAsyncStatus) String() string {
 	switch v {
 	case BufferMapAsyncStatusSuccess:
 		return "success"
-	case BufferMapAsyncStatusValidationError:
-		return "validation-error"
+	case BufferMapAsyncStatusInstanceDropped:
+		return "instance-dropped"
+	case BufferMapAsyncStatusError:
+		return "error"
+	case BufferMapAsyncStatusAborted:
+		return "aborted"
 	case BufferMapAsyncStatusUnknown:
 		return "unknown"
-	case BufferMapAsyncStatusDeviceLost:
-		return "device-lost"
-	case BufferMapAsyncStatusDestroyedBeforeCallback:
-		return "destroyed-before-callback"
-	case BufferMapAsyncStatusUnmappedBeforeCallback:
-		return "unmapped-before-callback"
-	case BufferMapAsyncStatusMappingAlreadyPending:
-		return "mapping-already-pending"
-	case BufferMapAsyncStatusOffsetOutOfRange:
-		return "offset-out-of-range"
-	case BufferMapAsyncStatusSizeOutOfRange:
-		return "size-out-of-range"
 	default:
 		return ""
 	}
@@ -329,11 +317,11 @@ const (
 	CompareFunctionUndefined    CompareFunction = 0x00000000
 	CompareFunctionNever        CompareFunction = 0x00000001
 	CompareFunctionLess         CompareFunction = 0x00000002
-	CompareFunctionLessEqual    CompareFunction = 0x00000003
-	CompareFunctionGreater      CompareFunction = 0x00000004
-	CompareFunctionGreaterEqual CompareFunction = 0x00000005
-	CompareFunctionEqual        CompareFunction = 0x00000006
-	CompareFunctionNotEqual     CompareFunction = 0x00000007
+	CompareFunctionEqual        CompareFunction = 0x00000003
+	CompareFunctionLessEqual    CompareFunction = 0x00000004
+	CompareFunctionGreater      CompareFunction = 0x00000005
+	CompareFunctionNotEqual     CompareFunction = 0x00000006
+	CompareFunctionGreaterEqual CompareFunction = 0x00000007
 	CompareFunctionAlways       CompareFunction = 0x00000008
 )
 
@@ -365,10 +353,9 @@ func (v CompareFunction) String() string {
 type CompilationInfoRequestStatus uint32
 
 const (
-	CompilationInfoRequestStatusSuccess    CompilationInfoRequestStatus = 0x00000000
-	CompilationInfoRequestStatusError      CompilationInfoRequestStatus = 0x00000001
-	CompilationInfoRequestStatusDeviceLost CompilationInfoRequestStatus = 0x00000002
-	CompilationInfoRequestStatusUnknown    CompilationInfoRequestStatus = 0x00000003
+	CompilationInfoRequestStatusSuccess CompilationInfoRequestStatus = 0x00000001
+	CompilationInfoRequestStatusError   CompilationInfoRequestStatus = 0x00000003
+	CompilationInfoRequestStatusUnknown CompilationInfoRequestStatus = 0x00000004
 )
 
 func (v CompilationInfoRequestStatus) String() string {
@@ -377,8 +364,6 @@ func (v CompilationInfoRequestStatus) String() string {
 		return "success"
 	case CompilationInfoRequestStatusError:
 		return "error"
-	case CompilationInfoRequestStatusDeviceLost:
-		return "device-lost"
 	case CompilationInfoRequestStatusUnknown:
 		return "unknown"
 	default:
@@ -389,9 +374,9 @@ func (v CompilationInfoRequestStatus) String() string {
 type CompilationMessageType uint32
 
 const (
-	CompilationMessageTypeError   CompilationMessageType = 0x00000000
-	CompilationMessageTypeWarning CompilationMessageType = 0x00000001
-	CompilationMessageTypeInfo    CompilationMessageType = 0x00000002
+	CompilationMessageTypeError   CompilationMessageType = 0x00000001
+	CompilationMessageTypeWarning CompilationMessageType = 0x00000002
+	CompilationMessageTypeInfo    CompilationMessageType = 0x00000003
 )
 
 func (v CompilationMessageType) String() string {
@@ -437,11 +422,9 @@ func (v CompositeAlphaMode) String() string {
 type CreatePipelineAsyncStatus uint32
 
 const (
-	CreatePipelineAsyncStatusSuccess         CreatePipelineAsyncStatus = 0x00000000
-	CreatePipelineAsyncStatusValidationError CreatePipelineAsyncStatus = 0x00000001
-	CreatePipelineAsyncStatusInternalError   CreatePipelineAsyncStatus = 0x00000002
-	CreatePipelineAsyncStatusDeviceLost      CreatePipelineAsyncStatus = 0x00000003
-	CreatePipelineAsyncStatusDeviceDestroyed CreatePipelineAsyncStatus = 0x00000004
+	CreatePipelineAsyncStatusSuccess         CreatePipelineAsyncStatus = 0x00000001
+	CreatePipelineAsyncStatusValidationError CreatePipelineAsyncStatus = 0x00000003
+	CreatePipelineAsyncStatusInternalError   CreatePipelineAsyncStatus = 0x00000004
 	CreatePipelineAsyncStatusUnknown         CreatePipelineAsyncStatus = 0x00000005
 )
 
@@ -453,10 +436,6 @@ func (v CreatePipelineAsyncStatus) String() string {
 		return "validation-error"
 	case CreatePipelineAsyncStatusInternalError:
 		return "internal-error"
-	case CreatePipelineAsyncStatusDeviceLost:
-		return "device-lost"
-	case CreatePipelineAsyncStatusDeviceDestroyed:
-		return "device-destroyed"
 	case CreatePipelineAsyncStatusUnknown:
 		return "unknown"
 	default:
@@ -467,9 +446,9 @@ func (v CreatePipelineAsyncStatus) String() string {
 type CullMode uint32
 
 const (
-	CullModeNone  CullMode = 0x00000000
-	CullModeFront CullMode = 0x00000001
-	CullModeBack  CullMode = 0x00000002
+	CullModeNone  CullMode = 0x00000001
+	CullModeFront CullMode = 0x00000002
+	CullModeBack  CullMode = 0x00000003
 )
 
 func (v CullMode) String() string {
@@ -614,6 +593,8 @@ const (
 	NativeFeatureShaderI16                                             FeatureName = 0x0003001F
 	NativeFeatureShaderPrimitiveIndex                                  FeatureName = 0x00030020
 	NativeFeatureShaderEarlyDepthTest                                  FeatureName = 0x00030021
+	NativeFeatureTimestampQueryInsideEncoders                          FeatureName = 0x00030024
+	NativeFeatureTimestampQueryInsidePasses                            FeatureName = 0x00030025
 )
 
 func (v FeatureName) String() string {
@@ -690,16 +671,27 @@ func (v FeatureName) String() string {
 		return "native-feature-shader-primitive-index"
 	case NativeFeatureShaderEarlyDepthTest:
 		return "native-feature-shader-early-depth-test"
+	case NativeFeatureTimestampQueryInsideEncoders:
+		return "native-feature-timestamp-query-inside-encoders"
+	case NativeFeatureTimestampQueryInsidePasses:
+		return "native-feature-timestamp-query-inside-passes"
 	default:
 		return ""
 	}
 }
 
+type FeatureLevel uint32
+
+const (
+	FeatureLevelCompatibility FeatureLevel = 0x00000001
+	FeatureLevelCore          FeatureLevel = 0x00000002
+)
+
 type FilterMode uint32
 
 const (
-	FilterModeNearest FilterMode = 0x00000000
-	FilterModeLinear  FilterMode = 0x00000001
+	FilterModeNearest FilterMode = 0x00000001
+	FilterModeLinear  FilterMode = 0x00000002
 )
 
 func (v FilterMode) String() string {
@@ -716,8 +708,8 @@ func (v FilterMode) String() string {
 type FrontFace uint32
 
 const (
-	FrontFaceCCW FrontFace = 0x00000000
-	FrontFaceCW  FrontFace = 0x00000001
+	FrontFaceCCW FrontFace = 0x00000001
+	FrontFaceCW  FrontFace = 0x00000002
 )
 
 func (v FrontFace) String() string {
@@ -843,8 +835,8 @@ type LoadOp uint32
 
 const (
 	LoadOpUndefined LoadOp = 0x00000000
-	LoadOpClear     LoadOp = 0x00000001
-	LoadOpLoad      LoadOp = 0x00000002
+	LoadOpLoad      LoadOp = 0x00000001
+	LoadOpClear     LoadOp = 0x00000002
 )
 
 func (v LoadOp) String() string {
@@ -914,8 +906,8 @@ func (v MapMode) String() string {
 type MipmapFilterMode uint32
 
 const (
-	MipmapFilterModeNearest MipmapFilterMode = 0x00000000
-	MipmapFilterModeLinear  MipmapFilterMode = 0x00000001
+	MipmapFilterModeNearest MipmapFilterMode = 0x00000001
+	MipmapFilterModeLinear  MipmapFilterMode = 0x00000002
 )
 
 func (v MipmapFilterMode) String() string {
@@ -1026,10 +1018,10 @@ func (v PowerPreference) String() string {
 type PresentMode uint32
 
 const (
-	PresentModeFifo        PresentMode = 0x00000000
-	PresentModeFifoRelaxed PresentMode = 0x00000001
-	PresentModeImmediate   PresentMode = 0x00000002
-	PresentModeMailbox     PresentMode = 0x00000003
+	PresentModeFifo        PresentMode = 0x00000001
+	PresentModeFifoRelaxed PresentMode = 0x00000002
+	PresentModeImmediate   PresentMode = 0x00000003
+	PresentModeMailbox     PresentMode = 0x00000004
 )
 
 func (v PresentMode) String() string {
@@ -1050,11 +1042,11 @@ func (v PresentMode) String() string {
 type PrimitiveTopology uint32
 
 const (
-	PrimitiveTopologyPointList     PrimitiveTopology = 0x00000000
-	PrimitiveTopologyLineList      PrimitiveTopology = 0x00000001
-	PrimitiveTopologyLineStrip     PrimitiveTopology = 0x00000002
-	PrimitiveTopologyTriangleList  PrimitiveTopology = 0x00000003
-	PrimitiveTopologyTriangleStrip PrimitiveTopology = 0x00000004
+	PrimitiveTopologyPointList     PrimitiveTopology = 0x00000001
+	PrimitiveTopologyLineList      PrimitiveTopology = 0x00000002
+	PrimitiveTopologyLineStrip     PrimitiveTopology = 0x00000003
+	PrimitiveTopologyTriangleList  PrimitiveTopology = 0x00000004
+	PrimitiveTopologyTriangleStrip PrimitiveTopology = 0x00000005
 )
 
 func (v PrimitiveTopology) String() string {
@@ -1077,8 +1069,8 @@ func (v PrimitiveTopology) String() string {
 type QueryType uint32
 
 const (
-	QueryTypeOcclusion QueryType = 0x00000000
-	QueryTypeTimestamp QueryType = 0x00000001
+	QueryTypeOcclusion QueryType = 0x00000001
+	QueryTypeTimestamp QueryType = 0x00000002
 )
 
 func (v QueryType) String() string {
@@ -1119,10 +1111,10 @@ func (v QueueWorkDoneStatus) String() string {
 type RequestAdapterStatus uint32
 
 const (
-	RequestAdapterStatusSuccess     RequestAdapterStatus = 0x00000000
-	RequestAdapterStatusUnavailable RequestAdapterStatus = 0x00000001
-	RequestAdapterStatusError       RequestAdapterStatus = 0x00000002
-	RequestAdapterStatusUnknown     RequestAdapterStatus = 0x00000003
+	RequestAdapterStatusSuccess     RequestAdapterStatus = 0x00000001
+	RequestAdapterStatusUnavailable RequestAdapterStatus = 0x00000003
+	RequestAdapterStatusError       RequestAdapterStatus = 0x00000004
+	RequestAdapterStatusUnknown     RequestAdapterStatus = 0x00000005
 )
 
 func (v RequestAdapterStatus) String() string {
@@ -1143,9 +1135,9 @@ func (v RequestAdapterStatus) String() string {
 type RequestDeviceStatus uint32
 
 const (
-	RequestDeviceStatusSuccess RequestDeviceStatus = 0x00000000
-	RequestDeviceStatusError   RequestDeviceStatus = 0x00000001
-	RequestDeviceStatusUnknown RequestDeviceStatus = 0x00000002
+	RequestDeviceStatusSuccess RequestDeviceStatus = 0x00000001
+	RequestDeviceStatusError   RequestDeviceStatus = 0x00000003
+	RequestDeviceStatusUnknown RequestDeviceStatus = 0x00000004
 )
 
 func (v RequestDeviceStatus) String() string {
@@ -1164,10 +1156,10 @@ func (v RequestDeviceStatus) String() string {
 type SamplerBindingType uint32
 
 const (
-	SamplerBindingTypeUndefined    SamplerBindingType = 0x00000000
-	SamplerBindingTypeFiltering    SamplerBindingType = 0x00000001
-	SamplerBindingTypeNonFiltering SamplerBindingType = 0x00000002
-	SamplerBindingTypeComparison   SamplerBindingType = 0x00000003
+	SamplerBindingTypeUndefined    SamplerBindingType = 0x00000001
+	SamplerBindingTypeFiltering    SamplerBindingType = 0x00000002
+	SamplerBindingTypeNonFiltering SamplerBindingType = 0x00000003
+	SamplerBindingTypeComparison   SamplerBindingType = 0x00000004
 )
 
 func (v SamplerBindingType) String() string {
@@ -1293,12 +1285,12 @@ func (v StoreOp) String() string {
 type SurfaceGetCurrentTextureStatus uint32
 
 const (
-	SurfaceGetCurrentTextureStatusSuccess     SurfaceGetCurrentTextureStatus = 0x00000000
-	SurfaceGetCurrentTextureStatusTimeout     SurfaceGetCurrentTextureStatus = 0x00000001
-	SurfaceGetCurrentTextureStatusOutdated    SurfaceGetCurrentTextureStatus = 0x00000002
-	SurfaceGetCurrentTextureStatusLost        SurfaceGetCurrentTextureStatus = 0x00000003
-	SurfaceGetCurrentTextureStatusOutOfMemory SurfaceGetCurrentTextureStatus = 0x00000004
-	SurfaceGetCurrentTextureStatusDeviceLost  SurfaceGetCurrentTextureStatus = 0x00000005
+	SurfaceGetCurrentTextureStatusSuccess     SurfaceGetCurrentTextureStatus = 0x00000001
+	SurfaceGetCurrentTextureStatusTimeout     SurfaceGetCurrentTextureStatus = 0x00000003
+	SurfaceGetCurrentTextureStatusOutdated    SurfaceGetCurrentTextureStatus = 0x00000004
+	SurfaceGetCurrentTextureStatusLost        SurfaceGetCurrentTextureStatus = 0x00000005
+	SurfaceGetCurrentTextureStatusOutOfMemory SurfaceGetCurrentTextureStatus = 0x00000006
+	SurfaceGetCurrentTextureStatusDeviceLost  SurfaceGetCurrentTextureStatus = 0x00000007
 )
 
 func (v SurfaceGetCurrentTextureStatus) String() string {
@@ -1323,9 +1315,9 @@ func (v SurfaceGetCurrentTextureStatus) String() string {
 type TextureAspect uint32
 
 const (
-	TextureAspectAll         TextureAspect = 0x00000000
-	TextureAspectStencilOnly TextureAspect = 0x00000001
-	TextureAspectDepthOnly   TextureAspect = 0x00000002
+	TextureAspectAll         TextureAspect = 0x00000001
+	TextureAspectStencilOnly TextureAspect = 0x00000002
+	TextureAspectDepthOnly   TextureAspect = 0x00000003
 )
 
 func (v TextureAspect) String() string {
@@ -1344,9 +1336,9 @@ func (v TextureAspect) String() string {
 type TextureDimension uint32
 
 const (
-	TextureDimension1D TextureDimension = 0x00000000
-	TextureDimension2D TextureDimension = 0x00000001
-	TextureDimension3D TextureDimension = 0x00000002
+	TextureDimension1D TextureDimension = 0x00000001
+	TextureDimension2D TextureDimension = 0x00000002
+	TextureDimension3D TextureDimension = 0x00000003
 )
 
 func (v TextureDimension) String() string {
@@ -1665,12 +1657,12 @@ func (v TextureFormat) String() string {
 type TextureSampleType uint32
 
 const (
-	TextureSampleTypeUndefined         TextureSampleType = 0x00000000
-	TextureSampleTypeFloat             TextureSampleType = 0x00000001
-	TextureSampleTypeUnfilterableFloat TextureSampleType = 0x00000002
-	TextureSampleTypeDepth             TextureSampleType = 0x00000003
-	TextureSampleTypeSint              TextureSampleType = 0x00000004
-	TextureSampleTypeUint              TextureSampleType = 0x00000005
+	TextureSampleTypeUndefined         TextureSampleType = 0x00000001
+	TextureSampleTypeFloat             TextureSampleType = 0x00000002
+	TextureSampleTypeUnfilterableFloat TextureSampleType = 0x00000003
+	TextureSampleTypeDepth             TextureSampleType = 0x00000004
+	TextureSampleTypeSint              TextureSampleType = 0x00000005
+	TextureSampleTypeUint              TextureSampleType = 0x00000006
 )
 
 func (v TextureSampleType) String() string {
@@ -1759,36 +1751,36 @@ type VertexFormat uint32
 
 const (
 	VertexFormatUndefined VertexFormat = 0x00000000
-	VertexFormatUint8x2   VertexFormat = 0x00000001
-	VertexFormatUint8x4   VertexFormat = 0x00000002
-	VertexFormatSint8x2   VertexFormat = 0x00000003
-	VertexFormatSint8x4   VertexFormat = 0x00000004
-	VertexFormatUnorm8x2  VertexFormat = 0x00000005
-	VertexFormatUnorm8x4  VertexFormat = 0x00000006
-	VertexFormatSnorm8x2  VertexFormat = 0x00000007
-	VertexFormatSnorm8x4  VertexFormat = 0x00000008
-	VertexFormatUint16x2  VertexFormat = 0x00000009
-	VertexFormatUint16x4  VertexFormat = 0x0000000A
-	VertexFormatSint16x2  VertexFormat = 0x0000000B
-	VertexFormatSint16x4  VertexFormat = 0x0000000C
-	VertexFormatUnorm16x2 VertexFormat = 0x0000000D
-	VertexFormatUnorm16x4 VertexFormat = 0x0000000E
-	VertexFormatSnorm16x2 VertexFormat = 0x0000000F
-	VertexFormatSnorm16x4 VertexFormat = 0x00000010
-	VertexFormatFloat16x2 VertexFormat = 0x00000011
-	VertexFormatFloat16x4 VertexFormat = 0x00000012
-	VertexFormatFloat32   VertexFormat = 0x00000013
-	VertexFormatFloat32x2 VertexFormat = 0x00000014
-	VertexFormatFloat32x3 VertexFormat = 0x00000015
-	VertexFormatFloat32x4 VertexFormat = 0x00000016
-	VertexFormatUint32    VertexFormat = 0x00000017
-	VertexFormatUint32x2  VertexFormat = 0x00000018
-	VertexFormatUint32x3  VertexFormat = 0x00000019
-	VertexFormatUint32x4  VertexFormat = 0x0000001A
-	VertexFormatSint32    VertexFormat = 0x0000001B
-	VertexFormatSint32x2  VertexFormat = 0x0000001C
-	VertexFormatSint32x3  VertexFormat = 0x0000001D
-	VertexFormatSint32x4  VertexFormat = 0x0000001E
+	VertexFormatUint8x2   VertexFormat = 0x00000002
+	VertexFormatUint8x4   VertexFormat = 0x00000003
+	VertexFormatSint8x2   VertexFormat = 0x00000005
+	VertexFormatSint8x4   VertexFormat = 0x00000006
+	VertexFormatUnorm8x2  VertexFormat = 0x00000008
+	VertexFormatUnorm8x4  VertexFormat = 0x00000009
+	VertexFormatSnorm8x2  VertexFormat = 0x0000000B
+	VertexFormatSnorm8x4  VertexFormat = 0x0000000C
+	VertexFormatUint16x2  VertexFormat = 0x0000000E
+	VertexFormatUint16x4  VertexFormat = 0x0000000F
+	VertexFormatSint16x2  VertexFormat = 0x00000011
+	VertexFormatSint16x4  VertexFormat = 0x00000012
+	VertexFormatUnorm16x2 VertexFormat = 0x00000014
+	VertexFormatUnorm16x4 VertexFormat = 0x00000015
+	VertexFormatSnorm16x2 VertexFormat = 0x00000017
+	VertexFormatSnorm16x4 VertexFormat = 0x00000018
+	VertexFormatFloat16x2 VertexFormat = 0x0000001A
+	VertexFormatFloat16x4 VertexFormat = 0x0000001B
+	VertexFormatFloat32   VertexFormat = 0x0000001C
+	VertexFormatFloat32x2 VertexFormat = 0x0000001D
+	VertexFormatFloat32x3 VertexFormat = 0x0000001E
+	VertexFormatFloat32x4 VertexFormat = 0x0000001F
+	VertexFormatUint32    VertexFormat = 0x00000020
+	VertexFormatUint32x2  VertexFormat = 0x00000021
+	VertexFormatUint32x3  VertexFormat = 0x00000022
+	VertexFormatUint32x4  VertexFormat = 0x00000023
+	VertexFormatSint32    VertexFormat = 0x00000024
+	VertexFormatSint32x2  VertexFormat = 0x00000025
+	VertexFormatSint32x3  VertexFormat = 0x00000026
+	VertexFormatSint32x4  VertexFormat = 0x00000027
 )
 
 func (v VertexFormat) String() string {
@@ -1863,9 +1855,9 @@ func (v VertexFormat) String() string {
 type VertexStepMode uint32
 
 const (
-	VertexStepModeVertex              VertexStepMode = 0x00000000
-	VertexStepModeInstance            VertexStepMode = 0x00000001
-	VertexStepModeVertexBufferNotUsed VertexStepMode = 0x00000002
+	VertexStepModeVertexBufferNotUsed VertexStepMode = 0x00000000
+	VertexStepModeVertex              VertexStepMode = 0x00000002
+	VertexStepModeInstance            VertexStepMode = 0x00000003
 )
 
 func (v VertexStepMode) String() string {

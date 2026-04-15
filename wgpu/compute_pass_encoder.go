@@ -7,12 +7,23 @@ package wgpu
 #include <stdlib.h>
 #include "./lib/wgpu.h"
 
-extern void gowebgpu_error_callback_c(WGPUErrorType type, char const * message, void * userdata);
+extern void gowebgpu_pop_error_callback_c(WGPUPopErrorScopeStatus status, WGPUErrorType type, WGPUStringView message, void * userdata1, void * userdata2);
+
+static inline void gowebgpu_compute_pass_pop_error_scope(WGPUDevice device, void * error_userdata) {
+	WGPUPopErrorScopeCallbackInfo callbackInfo = {
+		.nextInChain = NULL,
+		.mode = WGPUCallbackMode_AllowSpontaneous,
+		.callback = gowebgpu_pop_error_callback_c,
+		.userdata1 = error_userdata,
+		.userdata2 = NULL,
+	};
+	wgpuDevicePopErrorScope(device, callbackInfo);
+}
 
 static inline void gowebgpu_compute_pass_encoder_end(WGPUComputePassEncoder computePassEncoder, WGPUDevice device, void * error_userdata) {
 	wgpuDevicePushErrorScope(device, WGPUErrorFilter_Validation);
 	wgpuComputePassEncoderEnd(computePassEncoder);
-	wgpuDevicePopErrorScope(device, gowebgpu_error_callback_c, error_userdata);
+	gowebgpu_compute_pass_pop_error_scope(device, error_userdata);
 }
 
 static inline void gowebgpu_compute_pass_encoder_release(WGPUComputePassEncoder computePassEncoder, WGPUDevice device) {
@@ -64,7 +75,7 @@ func (p *ComputePassEncoder) InsertDebugMarker(markerLabel string) {
 	markerLabelStr := C.CString(markerLabel)
 	defer C.free(unsafe.Pointer(markerLabelStr))
 
-	C.wgpuComputePassEncoderInsertDebugMarker(p.ref, markerLabelStr)
+	C.wgpuComputePassEncoderInsertDebugMarker(p.ref, cStringView(markerLabelStr))
 }
 
 func (p *ComputePassEncoder) PopDebugGroup() {
@@ -75,7 +86,7 @@ func (p *ComputePassEncoder) PushDebugGroup(groupLabel string) {
 	groupLabelStr := C.CString(groupLabel)
 	defer C.free(unsafe.Pointer(groupLabelStr))
 
-	C.wgpuComputePassEncoderPushDebugGroup(p.ref, groupLabelStr)
+	C.wgpuComputePassEncoderPushDebugGroup(p.ref, cStringView(groupLabelStr))
 }
 
 func (p *ComputePassEncoder) SetBindGroup(groupIndex uint32, group *BindGroup, dynamicOffsets []uint32) {

@@ -116,6 +116,7 @@ type InstanceEnumerateAdapterOptons struct {
 // https://gpuweb.github.io/gpuweb/#dictdef-gpurequestadapteroptions
 type RequestAdapterOptions struct {
 	CompatibleSurface    *Surface
+	FeatureLevel         FeatureLevel
 	PowerPreference      PowerPreference
 	ForceFallbackAdapter bool
 	BackendType          BackendType
@@ -176,16 +177,28 @@ type BufferMapCallback func(BufferMapAsyncStatus)
 
 type QueueWorkDoneCallback func(QueueWorkDoneStatus)
 
+type ComputePassTimestampWrites struct {
+	QuerySet                  *QuerySet
+	BeginningOfPassWriteIndex uint32
+	EndOfPassWriteIndex       uint32
+}
+
+type RenderPassTimestampWrites struct {
+	QuerySet                  *QuerySet
+	BeginningOfPassWriteIndex uint32
+	EndOfPassWriteIndex       uint32
+}
+
 // RenderPassDescriptor as described:
 // https://gpuweb.github.io/gpuweb/#dictdef-gpurenderpassdescriptor
 type RenderPassDescriptor struct {
 	Label                  string
 	ColorAttachments       []RenderPassColorAttachment
 	DepthStencilAttachment *RenderPassDepthStencilAttachment
+	TimestampWrites        *RenderPassTimestampWrites
 
 	// unused in wgpu
 	// 	OcclusionQuerySet      QuerySet
-	// 	TimestampWrites        []RenderPassTimestampWrite
 }
 
 type RenderPassDepthStencilAttachment struct {

@@ -48,4 +48,8 @@ func (g Queue) OnSubmittedWorkDone(callback QueueWorkDoneCallback) {
 	callback(QueueWorkDoneStatusSuccess)
 }
 
+func (g Queue) GetTimestampPeriod() float32 {
+	return 1
+}
+
 func (g Queue) Release() {} // no-op

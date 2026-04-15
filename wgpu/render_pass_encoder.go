@@ -7,12 +7,23 @@ package wgpu
 #include <stdlib.h>
 #include "./lib/wgpu.h"
 
-extern void gowebgpu_error_callback_c(WGPUErrorType type, char const * message, void * userdata);
+extern void gowebgpu_pop_error_callback_c(WGPUPopErrorScopeStatus status, WGPUErrorType type, WGPUStringView message, void * userdata1, void * userdata2);
+
+static inline void gowebgpu_render_pass_pop_error_scope(WGPUDevice device, void * error_userdata) {
+	WGPUPopErrorScopeCallbackInfo callbackInfo = {
+		.nextInChain = NULL,
+		.mode = WGPUCallbackMode_AllowSpontaneous,
+		.callback = gowebgpu_pop_error_callback_c,
+		.userdata1 = error_userdata,
+		.userdata2 = NULL,
+	};
+	wgpuDevicePopErrorScope(device, callbackInfo);
+}
 
 static inline void gowebgpu_render_pass_encoder_end(WGPURenderPassEncoder renderPassEncoder, WGPUDevice device, void * error_userdata) {
 	wgpuDevicePushErrorScope(device, WGPUErrorFilter_Validation);
 	wgpuRenderPassEncoderEnd(renderPassEncoder);
-	wgpuDevicePopErrorScope(device, gowebgpu_error_callback_c, error_userdata);
+	gowebgpu_render_pass_pop_error_scope(device, error_userdata);
 }
 
 static inline void gowebgpu_render_pass_encoder_release(WGPURenderPassEncoder renderPassEncoder, WGPUDevice device) {
@@ -113,7 +124,7 @@ func (p *RenderPassEncoder) InsertDebugMarker(markerLabel string) {
 	markerLabelStr := C.CString(markerLabel)
 	defer C.free(unsafe.Pointer(markerLabelStr))
 
-	C.wgpuRenderPassEncoderInsertDebugMarker(p.ref, markerLabelStr)
+	C.wgpuRenderPassEncoderInsertDebugMarker(p.ref, cStringView(markerLabelStr))
 }
 
 func (p *RenderPassEncoder) PopDebugGroup() {
@@ -124,7 +135,7 @@ func (p *RenderPassEncoder) PushDebugGroup(groupLabel string) {
 	groupLabelStr := C.CString(groupLabel)
 	defer C.free(unsafe.Pointer(groupLabelStr))
 
-	C.wgpuRenderPassEncoderPushDebugGroup(p.ref, groupLabelStr)
+	C.wgpuRenderPassEncoderPushDebugGroup(p.ref, cStringView(groupLabelStr))
 }
 
 func (p *RenderPassEncoder) SetBindGroup(groupIndex uint32, group *BindGroup, dynamicOffsets []uint32) {
@@ -213,7 +224,7 @@ func (p *RenderPassEncoder) SetPushConstants(stages ShaderStage, offset uint32, 
 	if size == 0 {
 		C.wgpuRenderPassEncoderSetPushConstants(
 			p.ref,
-			C.WGPUShaderStageFlags(stages),
+			C.WGPUShaderStage(stages),
 			C.uint32_t(offset),
 			0,
 			nil,
@@ -223,7 +234,7 @@ func (p *RenderPassEncoder) SetPushConstants(stages ShaderStage, offset uint32, 
 
 	C.wgpuRenderPassEncoderSetPushConstants(
 		p.ref,
-		C.WGPUShaderStageFlags(stages),
+		C.WGPUShaderStage(stages),
 		C.uint32_t(offset),
 		C.uint32_t(size),
 		unsafe.Pointer(&data[0]),

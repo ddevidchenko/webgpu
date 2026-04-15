@@ -7,19 +7,14 @@ package wgpu
 #include <stdlib.h>
 #include "./lib/wgpu.h"
 
-extern void gowebgpu_error_callback_c(WGPUErrorType type, char const * message, void * userdata);
-extern void gowebgpu_queue_work_done_callback_c(WGPUQueueWorkDoneStatus status, void * userdata);
+extern void gowebgpu_queue_work_done_callback_c(WGPUQueueWorkDoneStatus status, void * userdata1, void * userdata2);
 
-static inline void gowebgpu_queue_write_buffer(WGPUQueue queue, WGPUBuffer buffer, uint64_t bufferOffset, void const * data, size_t size, WGPUDevice device, void * error_userdata) {
-	wgpuDevicePushErrorScope(device, WGPUErrorFilter_Validation);
+static inline void gowebgpu_queue_write_buffer(WGPUQueue queue, WGPUBuffer buffer, uint64_t bufferOffset, void const * data, size_t size) {
 	wgpuQueueWriteBuffer(queue, buffer, bufferOffset, data, size);
-	wgpuDevicePopErrorScope(device, gowebgpu_error_callback_c, error_userdata);
 }
 
-static inline void gowebgpu_queue_write_texture(WGPUQueue queue, WGPUImageCopyTexture const * destination, void const * data, size_t dataSize, WGPUTextureDataLayout const * dataLayout, WGPUExtent3D const * writeSize, WGPUDevice device, void * error_userdata) {
-	wgpuDevicePushErrorScope(device, WGPUErrorFilter_Validation);
+static inline void gowebgpu_queue_write_texture(WGPUQueue queue, WGPUTexelCopyTextureInfo const * destination, void const * data, size_t dataSize, WGPUTexelCopyBufferLayout const * dataLayout, WGPUExtent3D const * writeSize) {
 	wgpuQueueWriteTexture(queue, destination, data, dataSize, dataLayout, writeSize);
-	wgpuDevicePopErrorScope(device, gowebgpu_error_callback_c, error_userdata);
 }
 
 static inline void gowebgpu_queue_release(WGPUQueue queue, WGPUDevice device) {
@@ -30,7 +25,6 @@ static inline void gowebgpu_queue_release(WGPUQueue queue, WGPUDevice device) {
 */
 import "C"
 import (
-	"errors"
 	"runtime/cgo"
 	"unsafe"
 )
@@ -41,9 +35,10 @@ type Queue struct {
 }
 
 //export gowebgpu_queue_work_done_callback_go
-func gowebgpu_queue_work_done_callback_go(status C.WGPUQueueWorkDoneStatus, userdata unsafe.Pointer) {
-	handle := cgo.Handle(userdata)
+func gowebgpu_queue_work_done_callback_go(status C.WGPUQueueWorkDoneStatus, userdata unsafe.Pointer, _userdata2 unsafe.Pointer) {
+	handle := *(*cgo.Handle)(userdata)
 	defer handle.Delete()
+	defer deleteAsyncHandle(handle)
 
 	cb, ok := handle.Value().(QueueWorkDoneCallback)
 	if ok {
@@ -53,15 +48,25 @@ func gowebgpu_queue_work_done_callback_go(status C.WGPUQueueWorkDoneStatus, user
 
 func (p *Queue) OnSubmittedWorkDone(callback QueueWorkDoneCallback) {
 	handle := cgo.NewHandle(callback)
+	callbackInfo := C.WGPUQueueWorkDoneCallbackInfo{
+		nextInChain: nil,
+		mode:        C.WGPUCallbackMode_AllowSpontaneous,
+		callback:    C.WGPUQueueWorkDoneCallback(C.gowebgpu_queue_work_done_callback_c),
+		userdata1:   storeAsyncHandle(handle),
+		userdata2:   nil,
+	}
+	C.wgpuQueueOnSubmittedWorkDone(p.ref, callbackInfo)
+}
 
-	C.wgpuQueueOnSubmittedWorkDone(p.ref, C.WGPUQueueOnSubmittedWorkDoneCallback(C.gowebgpu_queue_work_done_callback_c), unsafe.Pointer(handle))
+func (p *Queue) GetTimestampPeriod() float32 {
+	return float32(C.wgpuQueueGetTimestampPeriod(p.ref))
 }
 
 func (p *Queue) Submit(commands ...*CommandBuffer) (submissionIndex SubmissionIndex) {
 	commandCount := len(commands)
 	if commandCount == 0 {
-		r := C.wgpuQueueSubmitForIndex(p.ref, 0, nil)
-		return SubmissionIndex(r)
+		C.wgpuQueueSubmit(p.ref, 0, nil)
+		return 0
 	}
 
 	commandRefs := C.malloc(C.size_t(commandCount) * C.size_t(unsafe.Sizeof(C.WGPUCommandBuffer(nil))))
@@ -72,21 +77,15 @@ func (p *Queue) Submit(commands ...*CommandBuffer) (submissionIndex SubmissionIn
 		commandRefsSlice[i] = v.ref
 	}
 
-	r := C.wgpuQueueSubmitForIndex(
+	C.wgpuQueueSubmit(
 		p.ref,
 		C.size_t(commandCount),
 		(*C.WGPUCommandBuffer)(commandRefs),
 	)
-	return SubmissionIndex(r)
+	return 0
 }
 
-func (p *Queue) WriteBuffer(buffer *Buffer, bufferOffset uint64, data []byte) (err error) {
-	var cb errorCallback = func(_ ErrorType, message string) {
-		err = errors.New("wgpu.(*Queue).WriteBuffer(): " + message)
-	}
-	errorCallbackHandle := cgo.NewHandle(cb)
-	defer errorCallbackHandle.Delete()
-
+func (p *Queue) WriteBuffer(buffer *Buffer, bufferOffset uint64, data []byte) error {
 	size := len(data)
 	if size == 0 {
 		C.gowebgpu_queue_write_buffer(
@@ -95,10 +94,8 @@ func (p *Queue) WriteBuffer(buffer *Buffer, bufferOffset uint64, data []byte) (e
 			C.uint64_t(bufferOffset),
 			nil,
 			0,
-			p.deviceRef,
-			unsafe.Pointer(errorCallbackHandle),
 		)
-		return
+		return nil
 	}
 
 	C.gowebgpu_queue_write_buffer(
@@ -107,16 +104,14 @@ func (p *Queue) WriteBuffer(buffer *Buffer, bufferOffset uint64, data []byte) (e
 		C.uint64_t(bufferOffset),
 		unsafe.Pointer(&data[0]),
 		C.size_t(size),
-		p.deviceRef,
-		unsafe.Pointer(errorCallbackHandle),
 	)
-	return
+	return nil
 }
 
-func (p *Queue) WriteTexture(destination *ImageCopyTexture, data []byte, dataLayout *TextureDataLayout, writeSize *Extent3D) (err error) {
-	var dst C.WGPUImageCopyTexture
+func (p *Queue) WriteTexture(destination *ImageCopyTexture, data []byte, dataLayout *TextureDataLayout, writeSize *Extent3D) error {
+	var dst C.WGPUTexelCopyTextureInfo
 	if destination != nil {
-		dst = C.WGPUImageCopyTexture{
+		dst = C.WGPUTexelCopyTextureInfo{
 			mipLevel: C.uint32_t(destination.MipLevel),
 			origin: C.WGPUOrigin3D{
 				x: C.uint32_t(destination.Origin.X),
@@ -130,9 +125,9 @@ func (p *Queue) WriteTexture(destination *ImageCopyTexture, data []byte, dataLay
 		}
 	}
 
-	var layout C.WGPUTextureDataLayout
+	var layout C.WGPUTexelCopyBufferLayout
 	if dataLayout != nil {
-		layout = C.WGPUTextureDataLayout{
+		layout = C.WGPUTexelCopyBufferLayout{
 			offset:       C.uint64_t(dataLayout.Offset),
 			bytesPerRow:  C.uint32_t(dataLayout.BytesPerRow),
 			rowsPerImage: C.uint32_t(dataLayout.RowsPerImage),
@@ -148,12 +143,6 @@ func (p *Queue) WriteTexture(destination *ImageCopyTexture, data []byte, dataLay
 		}
 	}
 
-	var cb errorCallback = func(_ ErrorType, message string) {
-		err = errors.New("wgpu.(*Queue).WriteTexture(): " + message)
-	}
-	errorCallbackHandle := cgo.NewHandle(cb)
-	defer errorCallbackHandle.Delete()
-
 	size := len(data)
 	if size == 0 {
 		C.gowebgpu_queue_write_texture(
@@ -163,10 +152,8 @@ func (p *Queue) WriteTexture(destination *ImageCopyTexture, data []byte, dataLay
 			0,
 			&layout,
 			&writeExtent,
-			p.deviceRef,
-			unsafe.Pointer(errorCallbackHandle),
 		)
-		return
+		return nil
 	}
 
 	C.gowebgpu_queue_write_texture(
@@ -176,10 +163,8 @@ func (p *Queue) WriteTexture(destination *ImageCopyTexture, data []byte, dataLay
 		C.size_t(size),
 		&layout,
 		&writeExtent,
-		p.deviceRef,
-		unsafe.Pointer(errorCallbackHandle),
 	)
-	return
+	return nil
 }
 
 func (p *Queue) Release() {

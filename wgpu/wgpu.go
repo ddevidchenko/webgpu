@@ -26,7 +26,7 @@ package wgpu
 #cgo darwin,!ios,amd64 LDFLAGS: -L${SRCDIR}/lib/darwin/amd64 -lwgpu_native
 #cgo darwin,!ios,arm64 LDFLAGS: -L${SRCDIR}/lib/darwin/arm64 -lwgpu_native
 
-#cgo darwin LDFLAGS: -framework QuartzCore -framework Metal
+#cgo darwin LDFLAGS: -framework Foundation -framework QuartzCore -framework Metal
 
 // Windows
 #cgo windows,amd64 LDFLAGS: -L${SRCDIR}/lib/windows/amd64 -lwgpu_native
@@ -81,6 +81,35 @@ void logCallback_cgo(WGPULogLevel level, char const *msg) {
 
 */
 import "C"
+import (
+	"runtime"
+	"runtime/cgo"
+	"sync"
+	"unsafe"
+)
+
+var asyncHandles sync.Map
+
+type pinnedHandle struct {
+	ptr    *cgo.Handle
+	pinner *runtime.Pinner
+}
+
+func storeAsyncHandle(h cgo.Handle) unsafe.Pointer {
+	ptr := new(cgo.Handle)
+	*ptr = h
+	pinner := new(runtime.Pinner)
+	pinner.Pin(ptr)
+	asyncHandles.Store(h, &pinnedHandle{ptr: ptr, pinner: pinner})
+	return unsafe.Pointer(ptr)
+}
+
+func deleteAsyncHandle(h cgo.Handle) {
+	if v, ok := asyncHandles.LoadAndDelete(h); ok {
+		ph := v.(*pinnedHandle)
+		ph.pinner.Unpin()
+	}
+}
 
 func init() {
 	C.wgpuSetLogCallback(C.WGPULogCallback(C.logCallback_cgo), nil)
@@ -127,4 +156,18 @@ func cBool(b bool) C.WGPUBool {
 // goBool converts the given C.WGPUBool to a Go bool.
 func goBool(b C.WGPUBool) bool {
 	return b != 0
+}
+
+func cStringView(str *C.char) C.WGPUStringView {
+	return C.WGPUStringView{
+		data:   str,
+		length: C.size_t(C.WGPU_STRLEN),
+	}
+}
+
+func goStringView(v C.WGPUStringView) string {
+	if v.data == nil {
+		return ""
+	}
+	return C.GoStringN(v.data, C.int(v.length))
 }
