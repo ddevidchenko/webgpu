@@ -26,6 +26,7 @@ type Limits struct {
 	MaxTextureDimension3D                     uint32
 	MaxTextureArrayLayers                     uint32
 	MaxBindGroups                             uint32
+	MaxBindGroupsPlusVertexBuffers            uint32
 	MaxBindingsPerBindGroup                   uint32
 	MaxDynamicUniformBuffersPerPipelineLayout uint32
 	MaxDynamicStorageBuffersPerPipelineLayout uint32

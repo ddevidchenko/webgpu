@@ -7,6 +7,7 @@ func DefaultLimits() Limits {
 		MaxTextureDimension3D:                     LimitU32Undefined,
 		MaxTextureArrayLayers:                     LimitU32Undefined,
 		MaxBindGroups:                             LimitU32Undefined,
+		MaxBindGroupsPlusVertexBuffers:            LimitU32Undefined,
 		MaxBindingsPerBindGroup:                   LimitU32Undefined,
 		MaxDynamicUniformBuffersPerPipelineLayout: LimitU32Undefined,
 		MaxDynamicStorageBuffersPerPipelineLayout: LimitU32Undefined,
